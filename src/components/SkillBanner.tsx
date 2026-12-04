@@ -85,8 +85,18 @@ export function SkillBanner() {
             {/* Station + travel rings + rotating coverage sweep */}
             <g transform="translate(286 168)">
               {!reduce ? (
-                <g className="board-sweep">
-                  <path d="M0 0 L86 -14 A88 88 0 0 1 62 62 Z" fill="url(#sweep-fade)" />
+                <g>
+                  <path d="M0 0 L86 -14 A88 88 0 0 1 62 62 Z" fill="url(#sweep-fade)">
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="-18"
+                      to="342"
+                      dur="7.5s"
+                      begin="1.1s"
+                      repeatCount="indefinite"
+                    />
+                  </path>
                 </g>
               ) : null}
               <circle className="board-ring" r="28" style={{ ["--ring" as string]: "176" }} />
@@ -157,7 +167,7 @@ export function SkillBanner() {
             className="board-ridge pointer-events-none absolute left-4 top-1/2 h-12 w-auto -translate-y-1/2 sm:left-7 sm:h-[4.75rem]"
           />
 
-          <div className="board-legend absolute inset-x-0 bottom-0 flex items-center justify-between px-4 py-2 sm:px-5">
+          <div className="board-legend absolute inset-x-0 bottom-0 flex items-center justify-between px-6 py-2.5 sm:px-7">
             <span>Community risk</span>
             <span>Standards of cover</span>
           </div>
