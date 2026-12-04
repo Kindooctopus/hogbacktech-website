@@ -16,6 +16,7 @@ import { fieldPageStyle } from "@/lib/field-theme";
 import { FontThemeLoader } from "@/components/FontThemeLoader";
 import { CapabilityTiles } from "@/components/CapabilityTiles";
 import { ConsultingPractice } from "@/components/ConsultingPractice";
+import { SkillBanner } from "@/components/SkillBanner";
 import { HogbackLogo } from "@/components/HogbackLogo";
 import { TacticalFrame } from "@/components/TacticalFrame";
 import {
@@ -215,8 +216,8 @@ export function HogbackHero({
   return (
     <section id="top" className="scroll-mt-16">
       <div className="mx-auto max-w-6xl space-y-6 px-6 pt-6 lg:pt-8">
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.92fr)] lg:gap-10">
-          <div className="max-w-xl space-y-4">
+        <SkillBanner />
+        <div className="max-w-xl space-y-4">
             <h1
               className="font-display text-5xl font-semibold uppercase leading-[0.92] tracking-wide text-bone sm:text-6xl"
               style={titleStyle}
@@ -242,21 +243,22 @@ export function HogbackHero({
                 Consulting services
               </Link>
             </div>
-          </div>
-          <HomepageFilm content={content} />
         </div>
         <ConsultingPractice />
         <section id="software" className="scroll-mt-24 space-y-4 border-t border-khaki/20 pt-6">
-          <div className="max-w-2xl space-y-2">
-            <p className="kicker">Software</p>
-            <h2 className="font-display text-3xl font-semibold uppercase tracking-wide text-bone">
-              Tools for the same work
-            </h2>
-            <p className="text-bone/75">
-              Custom development for the workflow an agency actually runs, and products
-              ready to put in service. Maps, documents, satellite context, and responder
-              tools for the organizations we also advise.
-            </p>
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(16rem,0.9fr)]">
+            <div className="max-w-2xl space-y-2">
+              <p className="kicker">Software</p>
+              <h2 className="font-display text-3xl font-semibold uppercase tracking-wide text-bone">
+                Tools for the same work
+              </h2>
+              <p className="text-bone/75">
+                Custom development for the workflow an agency actually runs, and products
+                ready to put in service. Maps, documents, satellite context, and responder
+                tools for the organizations we also advise.
+              </p>
+            </div>
+            <HomepageFilm content={content} />
           </div>
           <CapabilityTiles tiles={content.hero.capabilities || []} />
         </section>
@@ -280,14 +282,6 @@ function shelfProducts(cards: SiteContent["products"]["cards"]) {
   ];
 }
 
-const bannerSkills = [
-  "Community risk",
-  "Standards of cover",
-  "Field mapping",
-  "Custom software",
-  "Wildfire planning",
-];
-
 function silenceFilm(video: HTMLVideoElement) {
   video.defaultMuted = true;
   if (!video.muted) video.muted = true;
@@ -300,7 +294,6 @@ function HomepageFilm({ content }: { content: SiteContent }) {
   const label =
     content.homepageVideo?.label?.trim() || "Hogback Ridge Technologies";
   const ref = useRef<HTMLVideoElement>(null);
-  const [skill, setSkill] = useState(0);
 
   useEffect(() => {
     const video = ref.current;
@@ -341,15 +334,10 @@ function HomepageFilm({ content }: { content: SiteContent }) {
     const stop = window.setTimeout(() => window.clearInterval(timer), 20000);
     const keepQuiet = () => silenceFilm(video);
     video.addEventListener("volumechange", keepQuiet);
-    const skills = window.setInterval(() => {
-      if (reduce) return;
-      setSkill((current) => (current + 1) % bannerSkills.length);
-    }, 3200);
 
     return () => {
       cancelled = true;
       window.clearInterval(timer);
-      window.clearInterval(skills);
       window.clearTimeout(stop);
       video.removeEventListener("loadeddata", onReady);
       video.removeEventListener("canplay", onReady);
@@ -378,22 +366,6 @@ function HomepageFilm({ content }: { content: SiteContent }) {
             aria-label={label}
             disablePictureInPicture
           />
-        </div>
-        <div className="flex items-center justify-between gap-3 border-t border-khaki/25 bg-dusk/80 px-4 py-2.5">
-          <Image
-            src="/brand/logo-ridge.png"
-            alt=""
-            width={671}
-            height={270}
-            className="h-5 w-auto"
-          />
-          <p
-            key={skill}
-            aria-hidden="true"
-            className="banner-skill font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-khaki"
-          >
-            {bannerSkills[skill]}
-          </p>
         </div>
       </div>
     </TacticalFrame>
