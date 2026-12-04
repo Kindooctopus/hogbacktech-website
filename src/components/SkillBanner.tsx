@@ -23,7 +23,7 @@ export function SkillBanner() {
           <svg
             className="absolute inset-0 h-full w-full"
             viewBox="0 0 820 280"
-            preserveAspectRatio="xMidYMid slice"
+            preserveAspectRatio="xMidYMin meet"
             aria-hidden="true"
           >
             <defs>
