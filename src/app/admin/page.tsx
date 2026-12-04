@@ -1638,7 +1638,7 @@ function BlockContentEditor({
                       image: "/brand/tiles/",
                       title: "New capability",
                       body: "",
-                      ctaLabel: "Contact for details",
+                      ctaLabel: "Contact us",
                       ctaHref: developerMailto,
                     },
                   ],
