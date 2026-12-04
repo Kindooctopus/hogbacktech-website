@@ -1,20 +1,36 @@
 /** Editable homepage content + design tokens for the site admin. */
 
-import { developerMailto } from "@/lib/content";
+import { contactMailto } from "@/lib/content";
 
 /** In-page targets whose only job was to jump to the conversation block. */
 const CONTACT_JUMP_HREFS = new Set(["#contact", "/#contact", "#products"]);
 
-/** Keep real destinations. Conversation jumps open the developer mailbox. */
+const LEGACY_CONTACT_EMAIL = "developer@hogbacktech.com";
+
+/** Rewrite saved developer@ mailtos to the current contact mailbox. */
+function normalizeContactMailto(href: string): string {
+  const value = href.trim();
+  if (!value.toLowerCase().startsWith("mailto:")) return value;
+  const rest = value.slice("mailto:".length);
+  const queryIndex = rest.indexOf("?");
+  const address = (
+    queryIndex === -1 ? rest : rest.slice(0, queryIndex)
+  ).trim().toLowerCase();
+  if (address !== LEGACY_CONTACT_EMAIL) return value;
+  const query = queryIndex === -1 ? "" : rest.slice(queryIndex);
+  return `${contactMailto}${query}`;
+}
+
+/** Keep real destinations. Conversation jumps open the contact mailbox. */
 export function contactEntryHref(
   href: string | undefined,
-  fallback: string = developerMailto,
+  fallback: string = contactMailto,
 ): string {
   const value = href?.trim() ?? "";
-  if (CONTACT_JUMP_HREFS.has(value)) return developerMailto;
-  if (value) return value;
-  if (!fallback || CONTACT_JUMP_HREFS.has(fallback)) return developerMailto;
-  return fallback;
+  if (CONTACT_JUMP_HREFS.has(value)) return contactMailto;
+  if (value) return normalizeContactMailto(value);
+  if (!fallback || CONTACT_JUMP_HREFS.has(fallback)) return contactMailto;
+  return normalizeContactMailto(fallback);
 }
 
 export type ProductCardContent = {
@@ -628,7 +644,7 @@ export const defaultSiteContent: SiteContent = {
         title: "Software development",
         body: "From a focused field tool to a full platform, scoped around the workflow your team already runs.",
         ctaLabel: "Contact us",
-        ctaHref: developerMailto,
+        ctaHref: contactMailto,
       },
       {
         label: "Mobile App Development",
@@ -636,7 +652,7 @@ export const defaultSiteContent: SiteContent = {
         title: "Mobile app development",
         body: "Deliver where the work happens. We build iOS, Android, and web apps—including Apple CarPlay where it helps responders on the road—so your team can run the same workflows in station, in the cab, and in the field.",
         ctaLabel: "Ask about mobile apps",
-        ctaHref: developerMailto,
+        ctaHref: contactMailto,
       },
       {
         label: "Customized for Your Organization",
@@ -644,7 +660,7 @@ export const defaultSiteContent: SiteContent = {
         title: "Customized for your organization",
         body: "Your branding, your workflows, your systems. Hogback is a custom app developer—we scope apps around your apparatus labels, CAD feeds, maps, documents, and the way your organization actually operates.",
         ctaLabel: "Contact us",
-        ctaHref: developerMailto,
+        ctaHref: contactMailto,
       },
       {
         label: "Secure Platforms",
@@ -660,7 +676,7 @@ export const defaultSiteContent: SiteContent = {
         title: "Communication & development strategy",
         body: "Before we write code, we map the problem: who needs what, which systems talk to each other, and what a grounded rollout looks like. Share your goals and we will outline a practical path forward.",
         ctaLabel: "Contact us",
-        ctaHref: developerMailto,
+        ctaHref: contactMailto,
       },
     ],
   },
@@ -1018,7 +1034,7 @@ export const defaultSiteContent: SiteContent = {
       "Include your agency or organization and the systems you already run.",
     ],
     emailLabel: "Email:",
-    email: "developer@hogbacktech.com",
+    email: "contact@hogbacktech.com",
     websiteLabel: "Website:",
     website: "hogbacktech.com",
     tipsTitle: "When you reach out, it helps to include:",
@@ -1409,7 +1425,7 @@ export function mergeSiteContent(partial: unknown): SiteContent {
               ),
               ctaHref: contactEntryHref(
                 item?.ctaHref,
-                fallback?.ctaHref ?? developerMailto,
+                fallback?.ctaHref ?? contactMailto,
               ),
             };
           })
@@ -1696,6 +1712,11 @@ export function mergeSiteContent(partial: unknown): SiteContent {
           defaultSiteContent.contact.paragraphs[1],
         ),
       ],
+      email: replaceLegacyCopy(
+        incoming.contact?.email,
+        LEGACY_CONTACT_EMAIL,
+        defaultSiteContent.contact.email,
+      ),
       tips: [
         incoming.contact?.tips?.[0] ?? defaultSiteContent.contact.tips[0],
         replaceLegacyCopy(

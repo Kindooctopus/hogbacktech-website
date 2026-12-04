@@ -1,12 +1,18 @@
 /** Google Ads account for hogbacktech.com. */
 export const GOOGLE_ADS_ID = "AW-18470238075";
 
-/** Contact conversion. Fire after a successful form submit or a developer mailto activation. */
+/** Contact conversion. Fire after a successful form submit or a contact mailto activation. */
 export const CONTACT_CONVERSION_SEND_TO =
   "AW-18470238075/K09VCIryvYQdEPvupedE";
 
 /** Mailbox that counts as the Contact conversion when a visitor opens it. */
-export const CONTACT_CONVERSION_EMAIL = "developer@hogbacktech.com";
+export const CONTACT_CONVERSION_EMAIL = "contact@hogbacktech.com";
+
+/** Older contact mailbox still treated as a Contact conversion. */
+const LEGACY_CONTACT_CONVERSION_EMAILS = new Set([
+  CONTACT_CONVERSION_EMAIL,
+  "developer@hogbacktech.com",
+]);
 
 function normalizeMailtoAddress(value: string): string {
   const trimmed = value.trim().toLowerCase();
@@ -14,7 +20,11 @@ function normalizeMailtoAddress(value: string): string {
   return (wrapped ? wrapped[1] : trimmed).trim();
 }
 
-/** True when the href opens mailto:developer@hogbacktech.com, with or without a subject. */
+function isContactConversionAddress(address: string): boolean {
+  return LEGACY_CONTACT_CONVERSION_EMAILS.has(address);
+}
+
+/** True when the href opens mailto:contact@hogbacktech.com, with or without a subject. */
 export function isDeveloperContactMailto(href: string | null | undefined): boolean {
   if (!href) return false;
   const value = href.trim();
@@ -36,14 +46,14 @@ export function isDeveloperContactMailto(href: string | null | undefined): boole
     .split(/[;,]/)
     .map(normalizeMailtoAddress)
     .filter(Boolean);
-  if (recipients.includes(CONTACT_CONVERSION_EMAIL)) return true;
+  if (recipients.some(isContactConversionAddress)) return true;
 
   const to = new URLSearchParams(query).get("to");
   if (!to) return false;
   return to
     .split(/[;,]/)
     .map(normalizeMailtoAddress)
-    .includes(CONTACT_CONVERSION_EMAIL);
+    .some(isContactConversionAddress);
 }
 
 declare global {
