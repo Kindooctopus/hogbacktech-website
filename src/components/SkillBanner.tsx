@@ -19,11 +19,11 @@ export function SkillBanner() {
   return (
     <TacticalFrame>
       <div className="skill-banner" aria-label="Hogback coverage board">
-        <div className="relative aspect-[41/14] w-full overflow-hidden sm:aspect-auto sm:min-h-[280px]">
+        <div className="relative aspect-[41/14] w-full overflow-hidden sm:aspect-auto sm:min-h-[340px]">
           <svg
             className="absolute inset-0 h-full w-full"
             viewBox="0 0 820 280"
-            preserveAspectRatio="xMidYMin meet"
+            preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
           >
             <defs>
@@ -141,17 +141,17 @@ export function SkillBanner() {
               </>
             ) : null}
 
-            <text x="24" y="40" className="board-readout">
+            <text x="24" y="48" className="board-readout">
               45.6848° N
             </text>
-            <text x="24" y="54" className="board-readout dim">
+            <text x="24" y="62" className="board-readout dim">
               121.1779° W
             </text>
-            <text x="796" y="40" className="board-readout" textAnchor="end">
+            <text x="796" y="48" className="board-readout" textAnchor="end">
               N
             </text>
             <path
-              d="M796 46 L796 64 M790 52 L796 46 L802 52"
+              d="M796 54 L796 72 M790 60 L796 54 L802 60"
               fill="none"
               stroke="#c4a870"
               strokeWidth="1"
