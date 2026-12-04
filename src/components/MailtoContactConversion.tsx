@@ -12,7 +12,7 @@ function eventElement(target: EventTarget | null): Element | null {
   return null;
 }
 
-/** The activated control whose href opens the developer mailbox, if any. */
+/** The activated control whose href opens the contact mailbox, if any. */
 function developerMailtoControl(target: EventTarget | null): Element | null {
   const element = eventElement(target);
   if (!element) return null;
@@ -39,7 +39,7 @@ function isButtonLike(control: Element): boolean {
 
 /**
  * Fires the Contact conversion when a visitor activates a
- * mailto:developer@hogbacktech.com control. Delegated so links added later
+ * mailto:contact@hogbacktech.com control. Delegated so links added later
  * (including from other branches) are included. Does not run on page view.
  */
 export function MailtoContactConversion() {

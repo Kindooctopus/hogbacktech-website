@@ -1,20 +1,36 @@
 /** Editable homepage content + design tokens for the site admin. */
 
-import { developerMailto } from "@/lib/content";
+import { contactMailto } from "@/lib/content";
 
 /** In-page targets whose only job was to jump to the conversation block. */
 const CONTACT_JUMP_HREFS = new Set(["#contact", "/#contact", "#products"]);
 
-/** Keep real destinations. Conversation jumps open the developer mailbox. */
+const LEGACY_CONTACT_EMAIL = "developer@hogbacktech.com";
+
+/** Rewrite saved developer@ mailtos to the current contact mailbox. */
+function normalizeContactMailto(href: string): string {
+  const value = href.trim();
+  if (!value.toLowerCase().startsWith("mailto:")) return value;
+  const rest = value.slice("mailto:".length);
+  const queryIndex = rest.indexOf("?");
+  const address = (
+    queryIndex === -1 ? rest : rest.slice(0, queryIndex)
+  ).trim().toLowerCase();
+  if (address !== LEGACY_CONTACT_EMAIL) return value;
+  const query = queryIndex === -1 ? "" : rest.slice(queryIndex);
+  return `${contactMailto}${query}`;
+}
+
+/** Keep real destinations. Conversation jumps open the contact mailbox. */
 export function contactEntryHref(
   href: string | undefined,
-  fallback: string = developerMailto,
+  fallback: string = contactMailto,
 ): string {
   const value = href?.trim() ?? "";
-  if (CONTACT_JUMP_HREFS.has(value)) return developerMailto;
-  if (value) return value;
-  if (!fallback || CONTACT_JUMP_HREFS.has(fallback)) return developerMailto;
-  return fallback;
+  if (CONTACT_JUMP_HREFS.has(value)) return contactMailto;
+  if (value) return normalizeContactMailto(value);
+  if (!fallback || CONTACT_JUMP_HREFS.has(fallback)) return contactMailto;
+  return normalizeContactMailto(fallback);
 }
 
 export type ProductCardContent = {
@@ -607,7 +623,7 @@ export function getFontTheme(id: FontThemeId | string | undefined): FontTheme {
 export const defaultSiteContent: SiteContent = {
   version: 2,
   header: {
-    ctaLabel: "Talk with us",
+    ctaLabel: "Contact us",
   },
   homepageVideo: {
     src: DEFAULT_HOMEPAGE_VIDEO_SRC,
@@ -618,8 +634,8 @@ export const defaultSiteContent: SiteContent = {
     titleLine1: "Solid Foundation.",
     titleLine2: "Smart Solutions.",
     body: "Hogback advises fire departments, fire districts, and local governments on community risk, deployment, and long-range planning—and builds the software those organizations use in the field.",
-    primaryCta: "Start a conversation",
-    secondaryCta: "Schedule a conversation",
+    primaryCta: "Contact us",
+    secondaryCta: "Contact us",
     bannerPosition: "above-titles",
     capabilities: [
       {
@@ -627,30 +643,30 @@ export const defaultSiteContent: SiteContent = {
         image: "/brand/tiles/software-dark.png",
         title: "Software development",
         body: "From a focused field tool to a full platform, scoped around the workflow your team already runs.",
-        ctaLabel: "Start a conversation",
-        ctaHref: developerMailto,
+        ctaLabel: "Contact us",
+        ctaHref: contactMailto,
       },
       {
         label: "Mobile App Development",
         image: "/brand/tiles/mobile-app-dark.png",
         title: "Mobile app development",
         body: "Deliver where the work happens. We build iOS, Android, and web apps—including Apple CarPlay where it helps responders on the road—so your team can run the same workflows in station, in the cab, and in the field.",
-        ctaLabel: "Talk about a mobile build",
-        ctaHref: developerMailto,
+        ctaLabel: "Ask about mobile apps",
+        ctaHref: contactMailto,
       },
       {
         label: "Customized for Your Organization",
         image: "/brand/tiles/customize-dark.png",
         title: "Customized for your organization",
         body: "Your branding, your workflows, your systems. Hogback is a custom app developer—we scope apps around your apparatus labels, CAD feeds, maps, documents, and the way your organization actually operates.",
-        ctaLabel: "Contact for details",
-        ctaHref: developerMailto,
+        ctaLabel: "Contact us",
+        ctaHref: contactMailto,
       },
       {
         label: "Secure Platforms",
         image: "/brand/tiles/secure-platform-dark.png",
         title: "Secure platforms",
-        body: "Practical security without enterprise theater: encryption in transit and at rest, U.S. cloud infrastructure, organization-scoped access, and no ads or data selling. We will walk through agency requirements honestly.",
+        body: "Practical security: encryption in transit and at rest, U.S. cloud infrastructure, organization-scoped access, and no ads or data selling. We can walk through agency requirements as needed.",
         ctaLabel: "Read our privacy policy",
         ctaHref: "/privacy",
       },
@@ -659,15 +675,15 @@ export const defaultSiteContent: SiteContent = {
         image: "/brand/tiles/comms-strategy-dark.png",
         title: "Communication & development strategy",
         body: "Before we write code, we map the problem: who needs what, which systems talk to each other, and what a grounded rollout looks like. Share your goals and we will outline a practical path forward.",
-        ctaLabel: "Schedule a conversation",
-        ctaHref: developerMailto,
+        ctaLabel: "Contact us",
+        ctaHref: contactMailto,
       },
     ],
   },
   products: {
-    sectionTitle: "Products built on the ridge",
+    sectionTitle: "Products",
     sectionBody:
-      "Each Hogback product is designed to feel like solid ground under your feet—clear, dependable, and ready when the work gets real.",
+      "Clear, dependable tools for field and station work—scoped to the agencies and organizations that use them.",
     backHomeLabel: "Back to home",
     pricingLabel: "Pricing",
     setupLabel: "Setup:",
@@ -716,12 +732,12 @@ export const defaultSiteContent: SiteContent = {
         pricingSetup: "$2,000–$6,000",
         appHref: "",
         appCtaLabel: "",
-        talkCtaLabel: "Talk about Hogback Ops",
+        talkCtaLabel: "Ask about Hogback Ops",
         screenshotsHeading: "App screenshots",
         screenshots: [],
         securityHeading: "Security & Privacy",
         securityIntro:
-          "Built for agencies that need a branded responder app with practical control over operational and location data—without enterprise theater.",
+          "Built for agencies that need a branded responder app with practical control over operational and location data.",
         securityItems: [
           "AES-256 encryption at rest (Google Cloud / Firebase defaults)",
           "TLS 1.2+ encryption in transit",
@@ -731,7 +747,7 @@ export const defaultSiteContent: SiteContent = {
           "No ads, no tracking pixels, and we do not sell your data",
         ],
         securityFootnote:
-          "Need a formal security review, data processing terms, or agency-specific compliance discussion? Contact us—we will walk through your requirements honestly.",
+          "For a formal security review, data processing terms, or agency-specific compliance discussion, contact us.",
         privacyHref: "/privacy",
         privacyLabel: "Read our privacy policy",
         signup: { ...emptyProductSignup },
@@ -769,7 +785,7 @@ export const defaultSiteContent: SiteContent = {
         pricingSetup: "Scoped to your user count",
         appHref: "/apps/geo",
         appCtaLabel: "Open Geo map",
-        talkCtaLabel: "Talk about Hogback Geo",
+        talkCtaLabel: "Ask about Hogback Geo",
         screenshotsHeading: "App screenshots",
         screenshots: [],
         securityHeading: "Security & Privacy",
@@ -784,7 +800,7 @@ export const defaultSiteContent: SiteContent = {
           "No ads, no tracking pixels, and we do not sell your data",
         ],
         securityFootnote:
-          "Need a formal security review, data processing terms, or agency-specific compliance discussion? Contact us—we will walk through your requirements honestly.",
+          "For a formal security review, data processing terms, or agency-specific compliance discussion, contact us.",
         privacyHref: "/privacy",
         privacyLabel: "Read our privacy policy",
         signup: { ...emptyProductSignup },
@@ -820,7 +836,7 @@ export const defaultSiteContent: SiteContent = {
         pricingSetup: "$250–$750",
         appHref: "/products/docs#signup",
         appCtaLabel: "Sign up your organization",
-        talkCtaLabel: "Talk about Hogback Docs",
+        talkCtaLabel: "Ask about Hogback Docs",
         screenshotsHeading: "App screenshots",
         screenshots: [
           {
@@ -846,7 +862,7 @@ export const defaultSiteContent: SiteContent = {
         ],
         securityHeading: "Security & Privacy",
         securityIntro:
-          "Built for agencies and organizations that need practical control over sensitive documents—without enterprise theater.",
+          "Built for agencies and organizations that need practical control over sensitive documents.",
         securityItems: [
           "AES-256 encryption at rest (Google Cloud / Firebase defaults)",
           "TLS 1.2+ encryption in transit",
@@ -856,7 +872,7 @@ export const defaultSiteContent: SiteContent = {
           "No ads, no tracking pixels, and we do not sell your data",
         ],
         securityFootnote:
-          "Need a formal security review, data processing terms, or agency-specific compliance discussion? Contact us—we will walk through your requirements honestly.",
+          "For a formal security review, data processing terms, or agency-specific compliance discussion, contact us.",
         privacyHref: "/privacy",
         privacyLabel: "Read our privacy policy",
         signup: {
@@ -914,7 +930,7 @@ export const defaultSiteContent: SiteContent = {
         pricingSetup: "Scoped per project",
         appHref: "",
         appCtaLabel: "",
-        talkCtaLabel: "Talk about Hogback Forge",
+        talkCtaLabel: "Ask about Hogback Forge",
         screenshotsHeading: "App screenshots",
         screenshots: [],
         securityHeading: "Security & Privacy",
@@ -929,7 +945,7 @@ export const defaultSiteContent: SiteContent = {
           "Clear handoff of ownership for code and content you fund",
         ],
         securityFootnote:
-          "Need a formal security review, data processing terms, or agency-specific compliance discussion before kickoff? Contact us—we will walk through your requirements honestly.",
+          "For a formal security review, data processing terms, or agency-specific compliance discussion before kickoff, contact us.",
         privacyHref: "/privacy",
         privacyLabel: "Read our privacy policy",
         signup: { ...emptyProductSignup },
@@ -970,7 +986,7 @@ export const defaultSiteContent: SiteContent = {
         pricingSetup: "$500–$2,000",
         appHref: "/apps/sat",
         appCtaLabel: "Open live feed",
-        talkCtaLabel: "Talk about Hogback Sat",
+        talkCtaLabel: "Ask about Hogback Sat",
         screenshotsHeading: "App screenshots",
         screenshots: [],
         securityHeading: "Security & Privacy",
@@ -985,7 +1001,7 @@ export const defaultSiteContent: SiteContent = {
           "No ads, no tracking pixels, and we do not sell your data",
         ],
         securityFootnote:
-          "Need a formal security review, data processing terms, or agency-specific compliance discussion? Contact us—we will walk through your requirements honestly.",
+          "For a formal security review, data processing terms, or agency-specific compliance discussion, contact us.",
         privacyHref: "/privacy",
         privacyLabel: "Read our privacy policy",
         signup: { ...emptyProductSignup },
@@ -993,16 +1009,17 @@ export const defaultSiteContent: SiteContent = {
     ],
   },
   about: {
-    title: "Built from the ridge line up",
+    title: "About Hogback",
     paragraphs: [
-      "Hogback Ridge Technologies is rooted in the Pacific Northwest, where steep ridges, real weather, and real work shape how people think about reliability. That same ground shows up in the studies we write and the software we build for the agencies that use them.",
+      "Hogback Ridge Technologies is based in the Pacific Northwest. We write community risk and planning studies for fire agencies, and we build the software those organizations use in the field.",
       "Every screen, workflow, and integration is built for the people doing the work.",
-      "The ridge in our name isn't just a logo. It's a reminder:",
+      "We keep the scope practical:",
     ],
-    highlight: "build on solid ground, and you can go higher.",
+    highlight:
+      "clear tools, honest timelines, and software that fits how your agency already operates.",
     caresTitle: "What we care about",
     cares: [
-      "Clarity when the work is under pressure",
+      "Clear interfaces for field and station work",
       "Long‑term partnerships instead of short‑term projects",
       "Software that respects budgets, time, and the realities of the field",
     ],
@@ -1011,27 +1028,27 @@ export const defaultSiteContent: SiteContent = {
       "Hogback Ridge Technologies · Pacific Northwest · Serving agencies and organizations across the region and beyond.",
   },
   contact: {
-    title: "Start a conversation from solid ground",
+    title: "Contact",
     paragraphs: [
-      "Tell us what you're trying to solve.",
-      "Share your agency, fleet, or organization, and the systems you already run.",
+      "Email us about consulting, software, or a custom build.",
+      "Include your agency or organization and the systems you already run.",
     ],
     emailLabel: "Email:",
-    email: "developer@hogbacktech.com",
+    email: "contact@hogbacktech.com",
     websiteLabel: "Website:",
     website: "hogbacktech.com",
     tipsTitle: "When you reach out, it helps to include:",
     tips: [
       "Your role and organization",
-      "A community risk assessment, standards of cover, strategic or wildfire plan, or software (Ops, Geo, Docs, Forge, Sat, or a custom build)",
+      "A community risk assessment, standards of cover, strategic or wildfire plan, or a software need",
       "Any systems you already use that we should be aware of",
     ],
     ctaLabel: "Email",
   },
   customDev: {
     title: "Custom app development",
-    body: "Hogback Technologies is a custom app developer. Tell us about your workflow, hardware, or operational need—and we will scope a build that fits your team. Contact us for details on your specific need.",
-    ctaLabel: "Contact for details",
+    body: "Hogback Technologies is a custom app developer. Describe your workflow, hardware, or operational need and we will scope a build that fits your team.",
+    ctaLabel: "Contact us",
   },
   footer: {
     tagline: "Solid Foundation. Smart Solutions.",
@@ -1198,6 +1215,17 @@ const LEGACY_HERO_BODY_SOFTWARE =
 const LEGACY_ABOUT_RIDGE =
   "Hogback Ridge Technologies is rooted in the Pacific Northwest—where steep ridges, real weather, and real work shape how people think about reliability. Our software carries that same mindset.";
 
+const LEGACY_ABOUT_RIDGE_STUDIES =
+  "Hogback Ridge Technologies is rooted in the Pacific Northwest, where steep ridges, real weather, and real work shape how people think about reliability. That same ground shows up in the studies we write and the software we build for the agencies that use them.";
+
+const LEGACY_ABOUT_TITLE = "Built from the ridge line up";
+
+const LEGACY_ABOUT_REMINDER =
+  "The ridge in our name isn't just a logo. It's a reminder:";
+
+const LEGACY_ABOUT_HIGHLIGHT =
+  "build on solid ground, and you can go higher.";
+
 const LEGACY_CONTACT_SOFTWARE_TIP =
   'Which areas you\'re exploring (Ops, Geo, Docs, Forge, Sat, custom app, or "not sure yet")';
 
@@ -1212,11 +1240,40 @@ const LEGACY_ABOUT_FOCUS =
 const LEGACY_CARE_CLARITY =
   "Clarity under pressure for public safety and operations teams";
 
+const LEGACY_CARE_PRESSURE = "Clarity when the work is under pressure";
+
 const LEGACY_CONTACT_OPENING =
   "Whether you're exploring Hogback Ops, Geo, Docs, Forge, Sat—or you need a custom app for a specific workflow—the first step is a simple conversation about what you're trying to solve.";
 
 const LEGACY_CONTACT_FOLLOW =
   "Share a bit about your agency, fleet, or organization, and we'll talk through what a practical, grounded path forward could look like.";
+
+const LEGACY_CONTACT_TITLE = "Start a conversation from solid ground";
+
+const LEGACY_CONTACT_TELL =
+  "Tell us what you're trying to solve.";
+
+const LEGACY_CONTACT_SHARE =
+  "Share your agency, fleet, or organization, and the systems you already run.";
+
+const LEGACY_PRODUCTS_TITLE = "Products built on the ridge";
+
+const LEGACY_PRODUCTS_BODY =
+  "Each Hogback product is designed to feel like solid ground under your feet—clear, dependable, and ready when the work gets real.";
+
+const LEGACY_TALK_WITH_US = "Talk with us";
+const LEGACY_START_CONVERSATION = "Start a conversation";
+const LEGACY_SCHEDULE_CONVERSATION = "Schedule a conversation";
+const LEGACY_CONTACT_FOR_DETAILS = "Contact for details";
+const LEGACY_TALK_MOBILE = "Talk about a mobile build";
+const LEGACY_SECURE_BODY =
+  "Practical security without enterprise theater: encryption in transit and at rest, U.S. cloud infrastructure, organization-scoped access, and no ads or data selling. We will walk through agency requirements honestly.";
+const LEGACY_CUSTOM_DEV_BODY =
+  "Hogback Technologies is a custom app developer. Tell us about your workflow, hardware, or operational need—and we will scope a build that fits your team. Contact us for details on your specific need.";
+const LEGACY_SECURITY_FOOTNOTE =
+  "Need a formal security review, data processing terms, or agency-specific compliance discussion? Contact us—we will walk through your requirements honestly.";
+const LEGACY_SECURITY_FOOTNOTE_KICKOFF =
+  "Need a formal security review, data processing terms, or agency-specific compliance discussion before kickoff? Contact us—we will walk through your requirements honestly.";
 
 function replaceLegacyCopy(
   value: string | undefined,
@@ -1226,6 +1283,17 @@ function replaceLegacyCopy(
   const trimmed = value?.trim() ?? "";
   if (!trimmed || trimmed === legacy) return next;
   return value ?? next;
+}
+
+function replaceLegacyCopies(
+  value: string | undefined,
+  legacies: string[],
+  next: string,
+): string {
+  return legacies.reduce(
+    (current, legacy) => replaceLegacyCopy(current, legacy, next),
+    value ?? next,
+  );
 }
 
 /** Older product marketing copy still stored in KV — prefer current defaults. */
@@ -1278,7 +1346,15 @@ export function mergeSiteContent(partial: unknown): SiteContent {
     ...defaultSiteContent,
     ...incoming,
     version: 2,
-    header: { ...defaultSiteContent.header, ...incoming.header },
+    header: {
+      ...defaultSiteContent.header,
+      ...incoming.header,
+      ctaLabel: replaceLegacyCopies(
+        incoming.header?.ctaLabel,
+        [LEGACY_TALK_WITH_US, LEGACY_START_CONVERSATION],
+        defaultSiteContent.header.ctaLabel,
+      ),
+    },
     hero: {
       ...defaultSiteContent.hero,
       ...incoming.hero,
@@ -1304,10 +1380,15 @@ export function mergeSiteContent(partial: unknown): SiteContent {
         LEGACY_HERO_BODY_SOFTWARE,
         defaultSiteContent.hero.body,
       ),
-      primaryCta: replaceLegacyCopy(
+      primaryCta: replaceLegacyCopies(
         incoming.hero?.primaryCta,
-        LEGACY_EXPLORE_PRODUCTS,
+        [LEGACY_EXPLORE_PRODUCTS, LEGACY_START_CONVERSATION, LEGACY_TALK_WITH_US],
         defaultSiteContent.hero.primaryCta,
+      ),
+      secondaryCta: replaceLegacyCopies(
+        incoming.hero?.secondaryCta,
+        [LEGACY_SCHEDULE_CONVERSATION, LEGACY_START_CONVERSATION],
+        defaultSiteContent.hero.secondaryCta,
       ),
       capabilities: Array.isArray(incoming.hero?.capabilities) &&
         incoming.hero.capabilities.length > 0
@@ -1325,19 +1406,26 @@ export function mergeSiteContent(partial: unknown): SiteContent {
                   ? item.title
                   : (fallback?.title ??
                     (typeof item?.label === "string" ? item.label : "")),
-              body: replaceLegacyCopy(
+              body: replaceLegacyCopies(
                 typeof item?.body === "string" ? item.body : undefined,
-                LEGACY_SOFTWARE_CAPABILITY,
+                [LEGACY_SOFTWARE_CAPABILITY, LEGACY_SECURE_BODY],
                 fallback?.body ?? "",
               ),
-              ctaLabel: replaceLegacyCopy(
+              ctaLabel: replaceLegacyCopies(
                 typeof item?.ctaLabel === "string" ? item.ctaLabel : undefined,
-                LEGACY_EXPLORE_PRODUCTS,
-                fallback?.ctaLabel ?? "Start a conversation",
+                [
+                  LEGACY_EXPLORE_PRODUCTS,
+                  LEGACY_START_CONVERSATION,
+                  LEGACY_SCHEDULE_CONVERSATION,
+                  LEGACY_CONTACT_FOR_DETAILS,
+                  LEGACY_TALK_MOBILE,
+                  LEGACY_TALK_WITH_US,
+                ],
+                fallback?.ctaLabel ?? "Contact us",
               ),
               ctaHref: contactEntryHref(
                 item?.ctaHref,
-                fallback?.ctaHref ?? developerMailto,
+                fallback?.ctaHref ?? contactMailto,
               ),
             };
           })
@@ -1346,6 +1434,16 @@ export function mergeSiteContent(partial: unknown): SiteContent {
     products: {
       ...defaultSiteContent.products,
       ...incoming.products,
+      sectionTitle: replaceLegacyCopy(
+        incoming.products?.sectionTitle,
+        LEGACY_PRODUCTS_TITLE,
+        defaultSiteContent.products.sectionTitle,
+      ),
+      sectionBody: replaceLegacyCopy(
+        incoming.products?.sectionBody,
+        LEGACY_PRODUCTS_BODY,
+        defaultSiteContent.products.sectionBody,
+      ),
       cards: defaultSiteContent.products.cards.map((fallback, i) => {
         const card =
           incoming.products?.cards?.find((c) => c.id === fallback.id) ??
@@ -1499,20 +1597,39 @@ export function mergeSiteContent(partial: unknown): SiteContent {
               : fallback.securityHeading,
           securityIntro: preferProductDefaults
             ? fallback.securityIntro
-            : typeof card.securityIntro === "string" &&
-                card.securityIntro.trim().length > 0
-              ? card.securityIntro
-              : fallback.securityIntro,
+            : replaceLegacyCopies(
+                typeof card.securityIntro === "string"
+                  ? card.securityIntro
+                  : undefined,
+                [
+                  "Built for agencies that need a branded responder app with practical control over operational and location data—without enterprise theater.",
+                  "Built for agencies and organizations that need practical control over sensitive documents—without enterprise theater.",
+                ],
+                fallback.securityIntro,
+              ),
           securityItems: preferProductDefaults
             ? [...fallback.securityItems]
             : Array.isArray(card.securityItems) && card.securityItems.length > 0
               ? card.securityItems.map((p) => (typeof p === "string" ? p : ""))
               : [...fallback.securityItems],
-          securityFootnote:
-            typeof card.securityFootnote === "string" &&
-            card.securityFootnote.trim().length > 0
+          securityFootnote: replaceLegacyCopies(
+            typeof card.securityFootnote === "string"
               ? card.securityFootnote
-              : fallback.securityFootnote,
+              : undefined,
+            [LEGACY_SECURITY_FOOTNOTE, LEGACY_SECURITY_FOOTNOTE_KICKOFF],
+            fallback.securityFootnote,
+          ),
+          talkCtaLabel: replaceLegacyCopies(
+            typeof card.talkCtaLabel === "string" ? card.talkCtaLabel : undefined,
+            [
+              "Talk about Hogback Ops",
+              "Talk about Hogback Geo",
+              "Talk about Hogback Docs",
+              "Talk about Hogback Forge",
+              "Talk about Hogback Sat",
+            ],
+            fallback.talkCtaLabel,
+          ),
           privacyHref:
             typeof card.privacyHref === "string" &&
             card.privacyHref.trim().length > 0
@@ -1538,10 +1655,15 @@ export function mergeSiteContent(partial: unknown): SiteContent {
     about: {
       ...defaultSiteContent.about,
       ...incoming.about,
+      title: replaceLegacyCopy(
+        incoming.about?.title,
+        LEGACY_ABOUT_TITLE,
+        defaultSiteContent.about.title,
+      ),
       paragraphs: [
-        replaceLegacyCopy(
+        replaceLegacyCopies(
           incoming.about?.paragraphs?.[0],
-          LEGACY_ABOUT_RIDGE,
+          [LEGACY_ABOUT_RIDGE, LEGACY_ABOUT_RIDGE_STUDIES],
           defaultSiteContent.about.paragraphs[0],
         ),
         replaceLegacyCopy(
@@ -1549,12 +1671,21 @@ export function mergeSiteContent(partial: unknown): SiteContent {
           LEGACY_ABOUT_FOCUS,
           defaultSiteContent.about.paragraphs[1],
         ),
-        incoming.about?.paragraphs?.[2] ?? defaultSiteContent.about.paragraphs[2],
-      ],
-      cares: [
         replaceLegacyCopy(
+          incoming.about?.paragraphs?.[2],
+          LEGACY_ABOUT_REMINDER,
+          defaultSiteContent.about.paragraphs[2],
+        ),
+      ],
+      highlight: replaceLegacyCopy(
+        incoming.about?.highlight,
+        LEGACY_ABOUT_HIGHLIGHT,
+        defaultSiteContent.about.highlight,
+      ),
+      cares: [
+        replaceLegacyCopies(
           incoming.about?.cares?.[0],
-          LEGACY_CARE_CLARITY,
+          [LEGACY_CARE_CLARITY, LEGACY_CARE_PRESSURE],
           defaultSiteContent.about.cares[0],
         ),
         incoming.about?.cares?.[1] ?? defaultSiteContent.about.cares[1],
@@ -1564,18 +1695,28 @@ export function mergeSiteContent(partial: unknown): SiteContent {
     contact: {
       ...defaultSiteContent.contact,
       ...incoming.contact,
+      title: replaceLegacyCopy(
+        incoming.contact?.title,
+        LEGACY_CONTACT_TITLE,
+        defaultSiteContent.contact.title,
+      ),
       paragraphs: [
-        replaceLegacyCopy(
+        replaceLegacyCopies(
           incoming.contact?.paragraphs?.[0],
-          LEGACY_CONTACT_OPENING,
+          [LEGACY_CONTACT_OPENING, LEGACY_CONTACT_TELL],
           defaultSiteContent.contact.paragraphs[0],
         ),
-        replaceLegacyCopy(
+        replaceLegacyCopies(
           incoming.contact?.paragraphs?.[1],
-          LEGACY_CONTACT_FOLLOW,
+          [LEGACY_CONTACT_FOLLOW, LEGACY_CONTACT_SHARE],
           defaultSiteContent.contact.paragraphs[1],
         ),
       ],
+      email: replaceLegacyCopy(
+        incoming.contact?.email,
+        LEGACY_CONTACT_EMAIL,
+        defaultSiteContent.contact.email,
+      ),
       tips: [
         incoming.contact?.tips?.[0] ?? defaultSiteContent.contact.tips[0],
         replaceLegacyCopy(
@@ -1596,16 +1737,20 @@ export function mergeSiteContent(partial: unknown): SiteContent {
         incoming.customDev.title.trim().length > 0
           ? incoming.customDev.title
           : defaultSiteContent.customDev.title,
-      body:
-        typeof incoming.customDev?.body === "string" &&
-        incoming.customDev.body.trim().length > 0
+      body: replaceLegacyCopy(
+        typeof incoming.customDev?.body === "string"
           ? incoming.customDev.body
-          : defaultSiteContent.customDev.body,
-      ctaLabel:
-        typeof incoming.customDev?.ctaLabel === "string" &&
-        incoming.customDev.ctaLabel.trim().length > 0
+          : undefined,
+        LEGACY_CUSTOM_DEV_BODY,
+        defaultSiteContent.customDev.body,
+      ),
+      ctaLabel: replaceLegacyCopies(
+        typeof incoming.customDev?.ctaLabel === "string"
           ? incoming.customDev.ctaLabel
-          : defaultSiteContent.customDev.ctaLabel,
+          : undefined,
+        [LEGACY_CONTACT_FOR_DETAILS, LEGACY_START_CONVERSATION],
+        defaultSiteContent.customDev.ctaLabel,
+      ),
     },
     footer: { ...defaultSiteContent.footer, ...incoming.footer },
     blocks: mergedBlocks.length > 0 ? mergedBlocks : defaultSiteContent.blocks,
