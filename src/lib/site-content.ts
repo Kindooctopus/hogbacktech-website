@@ -1024,7 +1024,7 @@ export const defaultSiteContent: SiteContent = {
     tipsTitle: "When you reach out, it helps to include:",
     tips: [
       "Your role and organization",
-      "A community risk assessment, standards of cover, strategic or wildfire plan, or software (Ops, Geo, Docs, Forge, Sat, or a custom build)",
+      "A community risk assessment, standards of cover, strategic or wildfire plan, or a software need",
       "Any systems you already use that we should be aware of",
     ],
     ctaLabel: "Email",
