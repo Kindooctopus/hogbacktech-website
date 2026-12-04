@@ -185,6 +185,27 @@ body {
   pointer-events: none;
 }
 
+.banner-skill {
+  animation: banner-skill-in 420ms ease;
+}
+
+@keyframes banner-skill-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-skill {
+    animation: none;
+  }
+}
+
 .homepage-film::-webkit-media-controls,
 .homepage-film::-webkit-media-controls-enclosure,
 .homepage-film::-webkit-media-controls-start-playback-button {

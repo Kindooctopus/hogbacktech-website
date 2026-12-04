@@ -214,34 +214,36 @@ export function HogbackHero({
 
   return (
     <section id="top" className="scroll-mt-16">
-      <HomepageFilm content={content} />
       <div className="mx-auto max-w-6xl space-y-6 px-6 pt-6 lg:pt-8">
-        <div className="max-w-xl space-y-4">
-          <h1
-            className="font-display text-5xl font-semibold uppercase leading-[0.92] tracking-wide text-bone sm:text-6xl"
-            style={titleStyle}
-          >
-            {content.hero.titleLine1}
-            <br />
-            <span className="text-khaki">{content.hero.titleLine2}</span>
-          </h1>
-          <p
-            className="max-w-xl text-base leading-relaxed text-bone/80 sm:text-lg"
-            style={bodyStyle}
-          >
-            {content.hero.body}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <a href={developerMailto} className={primaryButton}>
-              {content.hero.primaryCta}
-            </a>
-            <Link
-              href="/consulting"
-              className="inline-flex items-center gap-2 rounded-md border border-khaki/45 px-5 py-2.5 text-sm font-semibold text-bone transition hover:border-khaki hover:bg-khaki/10"
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.92fr)] lg:gap-10">
+          <div className="max-w-xl space-y-4">
+            <h1
+              className="font-display text-5xl font-semibold uppercase leading-[0.92] tracking-wide text-bone sm:text-6xl"
+              style={titleStyle}
             >
-              Consulting services
-            </Link>
+              {content.hero.titleLine1}
+              <br />
+              <span className="text-khaki">{content.hero.titleLine2}</span>
+            </h1>
+            <p
+              className="max-w-xl text-base leading-relaxed text-bone/80 sm:text-lg"
+              style={bodyStyle}
+            >
+              {content.hero.body}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a href={developerMailto} className={primaryButton}>
+                {content.hero.primaryCta}
+              </a>
+              <Link
+                href="/consulting"
+                className="inline-flex items-center gap-2 rounded-md border border-khaki/45 px-5 py-2.5 text-sm font-semibold text-bone transition hover:border-khaki hover:bg-khaki/10"
+              >
+                Consulting services
+              </Link>
+            </div>
           </div>
+          <HomepageFilm content={content} />
         </div>
         <ConsultingPractice />
         <section id="software" className="scroll-mt-24 space-y-4 border-t border-khaki/20 pt-6">
@@ -278,6 +280,14 @@ function shelfProducts(cards: SiteContent["products"]["cards"]) {
   ];
 }
 
+const bannerSkills = [
+  "Community risk",
+  "Standards of cover",
+  "Field mapping",
+  "Custom software",
+  "Wildfire planning",
+];
+
 function silenceFilm(video: HTMLVideoElement) {
   video.defaultMuted = true;
   if (!video.muted) video.muted = true;
@@ -290,6 +300,7 @@ function HomepageFilm({ content }: { content: SiteContent }) {
   const label =
     content.homepageVideo?.label?.trim() || "Hogback Ridge Technologies";
   const ref = useRef<HTMLVideoElement>(null);
+  const [skill, setSkill] = useState(0);
 
   useEffect(() => {
     const video = ref.current;
@@ -330,10 +341,15 @@ function HomepageFilm({ content }: { content: SiteContent }) {
     const stop = window.setTimeout(() => window.clearInterval(timer), 20000);
     const keepQuiet = () => silenceFilm(video);
     video.addEventListener("volumechange", keepQuiet);
+    const skills = window.setInterval(() => {
+      if (reduce) return;
+      setSkill((current) => (current + 1) % bannerSkills.length);
+    }, 3200);
 
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      window.clearInterval(skills);
       window.clearTimeout(stop);
       video.removeEventListener("loadeddata", onReady);
       video.removeEventListener("canplay", onReady);
@@ -345,24 +361,42 @@ function HomepageFilm({ content }: { content: SiteContent }) {
   if (!src) return null;
 
   return (
-    <div className="relative w-full overflow-hidden bg-ink">
-      <div className="relative aspect-video w-full">
-        <video
-          ref={ref}
-          key={src}
-          className="homepage-film absolute inset-0 h-full w-full object-cover object-center"
-          src={src}
-          poster={poster || undefined}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-label={label}
-          disablePictureInPicture
-        />
+    <TacticalFrame className="w-full">
+      <div className="overflow-hidden">
+        <div className="relative aspect-video w-full bg-ink">
+          <video
+            ref={ref}
+            key={src}
+            className="homepage-film absolute inset-0 h-full w-full object-cover object-center"
+            src={src}
+            poster={poster || undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label={label}
+            disablePictureInPicture
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-khaki/25 bg-dusk/80 px-4 py-2.5">
+          <Image
+            src="/brand/logo-ridge.png"
+            alt=""
+            width={671}
+            height={270}
+            className="h-5 w-auto"
+          />
+          <p
+            key={skill}
+            aria-hidden="true"
+            className="banner-skill font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-khaki"
+          >
+            {bannerSkills[skill]}
+          </p>
+        </div>
       </div>
-    </div>
+    </TacticalFrame>
   );
 }
 
