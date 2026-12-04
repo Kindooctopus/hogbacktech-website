@@ -5,17 +5,22 @@
  * Pricing and product copy here are NOT used by the live site — keep only
  * company metadata and any leftover unused components in sync intentionally.
  */
-/** Address used by every contact / conversation / talk-with-us control. */
-export const developerEmail = "developer@hogbacktech.com";
-export const developerMailto = `mailto:${developerEmail}`;
+/** Address used by every contact / mailto control on the marketing site. */
+export const contactEmail = "contact@hogbacktech.com";
+export const contactMailto = `mailto:${contactEmail}`;
+/** @deprecated Prefer contactEmail — kept so older imports keep working. */
+export const developerEmail = contactEmail;
+/** @deprecated Prefer contactMailto — kept so older imports keep working. */
+export const developerMailto = contactMailto;
 
 export const company = {
   name: "Hogback Ridge Technologies",
   shortName: "Hogback",
   domain: "hogbacktech.com",
-  email: developerEmail,
+  email: contactEmail,
   emails: {
-    developer: developerEmail,
+    contact: contactEmail,
+    developer: contactEmail,
   },
   location: "Pacific Northwest",
   tagline: "Solid Foundation. Smart Solutions.",
