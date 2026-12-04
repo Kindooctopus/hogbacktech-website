@@ -28,11 +28,15 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: `${company.name} | Mission-Critical Software`,
+    default: `${company.name} | Consulting and Software`,
     template: `%s | ${company.shortName}`,
   },
   description: company.mission,
   keywords: [
+    "community risk assessment",
+    "standards of cover",
+    "fire department strategic planning",
+    "community wildfire protection plan",
     "public safety software",
     "fleet tracking",
     "document management",

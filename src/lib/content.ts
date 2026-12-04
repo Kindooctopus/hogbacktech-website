@@ -21,7 +21,7 @@ export const company = {
   tagline: "Solid Foundation. Smart Solutions.",
   motto: "Built on Experience. | Engineered for the Future. | Rooted in Strength.",
   mission:
-    "Deliver rugged, reliable, mission-critical software solutions that empower organizations to operate with clarity, speed, and confidence.",
+    "Community risk, deployment, and strategic planning for fire and emergency services, plus the software those organizations run in the field.",
   vision:
     "Become the leading provider of integrated operational platforms for public safety, fleet intelligence, and enterprise workflow systems across the Pacific Northwest and beyond.",
 };

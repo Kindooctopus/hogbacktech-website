@@ -617,7 +617,7 @@ export const defaultSiteContent: SiteContent = {
   hero: {
     titleLine1: "Solid Foundation.",
     titleLine2: "Smart Solutions.",
-    body: "Hogback is a software development company. We build practical systems for public safety, fleets, and field operations.",
+    body: "Hogback advises fire departments, fire districts, and local governments on community risk, deployment, and long-range planning—and builds the software those organizations use in the field.",
     primaryCta: "Start a conversation",
     secondaryCta: "Schedule a conversation",
     bannerPosition: "above-titles",
@@ -995,7 +995,7 @@ export const defaultSiteContent: SiteContent = {
   about: {
     title: "Built from the ridge line up",
     paragraphs: [
-      "Hogback Ridge Technologies is rooted in the Pacific Northwest—where steep ridges, real weather, and real work shape how people think about reliability. Our software carries that same mindset.",
+      "Hogback Ridge Technologies is rooted in the Pacific Northwest, where steep ridges, real weather, and real work shape how people think about reliability. That same ground shows up in the studies we write and the software we build for the agencies that use them.",
       "Every screen, workflow, and integration is built for the people doing the work.",
       "The ridge in our name isn't just a logo. It's a reminder:",
     ],
@@ -1023,7 +1023,7 @@ export const defaultSiteContent: SiteContent = {
     tipsTitle: "When you reach out, it helps to include:",
     tips: [
       "Your role and organization",
-      'Which areas you\'re exploring (Ops, Geo, Docs, Forge, Sat, custom app, or "not sure yet")',
+      "A community risk assessment, standards of cover, strategic or wildfire plan, or software (Ops, Geo, Docs, Forge, Sat, or a custom build)",
       "Any systems you already use that we should be aware of",
     ],
     ctaLabel: "Email",
@@ -1192,6 +1192,15 @@ const LEGACY_HERO_BODY_RIDGE =
 const LEGACY_HERO_BODY_SHORT =
   "Mission-critical software for public safety, fleets, and field operations.";
 
+const LEGACY_HERO_BODY_SOFTWARE =
+  "Hogback is a software development company. We build practical systems for public safety, fleets, and field operations.";
+
+const LEGACY_ABOUT_RIDGE =
+  "Hogback Ridge Technologies is rooted in the Pacific Northwest—where steep ridges, real weather, and real work shape how people think about reliability. Our software carries that same mindset.";
+
+const LEGACY_CONTACT_SOFTWARE_TIP =
+  'Which areas you\'re exploring (Ops, Geo, Docs, Forge, Sat, custom app, or "not sure yet")';
+
 const LEGACY_EXPLORE_PRODUCTS = "Explore products";
 
 const LEGACY_SOFTWARE_CAPABILITY =
@@ -1281,14 +1290,18 @@ export function mergeSiteContent(partial: unknown): SiteContent {
       body: replaceLegacyCopy(
         replaceLegacyCopy(
           replaceLegacyCopy(
-            incoming.hero?.body,
-            LEGACY_HERO_BODY,
+            replaceLegacyCopy(
+              incoming.hero?.body,
+              LEGACY_HERO_BODY,
+              defaultSiteContent.hero.body,
+            ),
+            LEGACY_HERO_BODY_SHORT,
             defaultSiteContent.hero.body,
           ),
-          LEGACY_HERO_BODY_SHORT,
+          LEGACY_HERO_BODY_RIDGE,
           defaultSiteContent.hero.body,
         ),
-        LEGACY_HERO_BODY_RIDGE,
+        LEGACY_HERO_BODY_SOFTWARE,
         defaultSiteContent.hero.body,
       ),
       primaryCta: replaceLegacyCopy(
@@ -1526,7 +1539,11 @@ export function mergeSiteContent(partial: unknown): SiteContent {
       ...defaultSiteContent.about,
       ...incoming.about,
       paragraphs: [
-        incoming.about?.paragraphs?.[0] ?? defaultSiteContent.about.paragraphs[0],
+        replaceLegacyCopy(
+          incoming.about?.paragraphs?.[0],
+          LEGACY_ABOUT_RIDGE,
+          defaultSiteContent.about.paragraphs[0],
+        ),
         replaceLegacyCopy(
           incoming.about?.paragraphs?.[1],
           LEGACY_ABOUT_FOCUS,
@@ -1561,7 +1578,11 @@ export function mergeSiteContent(partial: unknown): SiteContent {
       ],
       tips: [
         incoming.contact?.tips?.[0] ?? defaultSiteContent.contact.tips[0],
-        incoming.contact?.tips?.[1] ?? defaultSiteContent.contact.tips[1],
+        replaceLegacyCopy(
+          incoming.contact?.tips?.[1],
+          LEGACY_CONTACT_SOFTWARE_TIP,
+          defaultSiteContent.contact.tips[1],
+        ),
         incoming.contact?.tips?.[2] ?? defaultSiteContent.contact.tips[2],
       ],
     },
