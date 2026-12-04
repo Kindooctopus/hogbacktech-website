@@ -20,7 +20,7 @@ export function Contact() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-copper-400">Get Started</p>
             <h2 className="mt-3 font-display text-4xl font-semibold text-white sm:text-5xl">
-              Ready to build on solid ground?
+              Contact Hogback Ridge Technologies
             </h2>
             <p className="mt-4 text-lg text-slate-400">
               Request a demo, get pricing for your organization, or discuss a custom project with

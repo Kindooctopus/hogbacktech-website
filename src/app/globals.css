@@ -187,8 +187,6 @@ body {
 
 .skill-banner {
   position: relative;
-  display: flex;
-  flex-direction: column;
   background:
     linear-gradient(
       180deg,
@@ -197,19 +195,17 @@ body {
     );
 }
 
-@media (min-width: 640px) {
-  .skill-banner {
-    flex-direction: row;
-  }
-}
-
 .board-contour,
 .board-route,
-.board-ring,
-.board-mini {
+.board-ring {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.board-skyline {
+  opacity: 0;
+  animation: board-in 1.4s ease 0.15s forwards;
 }
 
 .board-contour {
@@ -248,12 +244,31 @@ body {
   animation: board-in 0.55s ease forwards;
 }
 
+.board-pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: board-pulse 2.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
 .board-label {
   fill: #ece2cc;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+@media (max-width: 639px) {
+  .board-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .board-readout {
+    font-size: 10px;
+  }
 }
 
 .board-readout {
@@ -268,32 +283,6 @@ body {
 .board-ridge {
   animation: board-in 1s ease both;
   filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.35));
-}
-
-.board-pane {
-  border: 1px solid color-mix(in srgb, var(--color-khaki) 32%, transparent);
-  background: color-mix(in srgb, var(--color-dusk) 72%, transparent);
-  border-radius: 8px;
-  padding: 8px 10px;
-  opacity: 0;
-  transform: translateY(8px);
-  animation: board-rise 0.7s ease forwards;
-}
-
-.board-bar {
-  display: block;
-  height: 3px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-bone) 55%, transparent);
-}
-
-.board-mini {
-  stroke: #c4a870;
-  stroke-width: 1.4;
-  stroke-dasharray: 160;
-  stroke-dashoffset: 160;
-  animation: board-draw 1.6s ease 0.8s forwards;
 }
 
 .board-legend {
@@ -315,10 +304,18 @@ body {
   to { opacity: 1; }
 }
 
-@keyframes board-rise {
-  to {
-    opacity: 1;
-    transform: none;
+@keyframes board-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0;
+    transform: scale(5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(5);
   }
 }
 
@@ -326,14 +323,18 @@ body {
   .board-contour,
   .board-route,
   .board-ring,
-  .board-mini,
   .board-mark,
   .board-ridge,
-  .board-pane {
+  .board-skyline,
+  .board-pulse {
     animation: none;
     stroke-dashoffset: 0;
     opacity: 1;
     transform: none;
+  }
+
+  .board-pulse {
+    opacity: 0;
   }
 }
 
