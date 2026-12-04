@@ -116,20 +116,30 @@ export function HogbackHeader({ content }: { content: SiteContent }) {
   return (
     <header className="sticky top-0 z-30 border-b border-khaki/25 bg-dusk/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href="/" aria-label="Hogback Ridge Technologies home" className="shrink-0">
+        <Link href="/" aria-label="Hogback Ridge Technologies home" className="shrink-0">
           <HogbackLogo compact />
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors hover:text-bone"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) =>
+            link.href.startsWith("/") ? (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors hover:text-bone"
+              >
+                {link.label}
+              </Link>
+            ) : (
+              <a
+                key={link.href}
+                href={link.href}
+                className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors hover:text-bone"
+              >
+                {link.label}
+              </a>
+            ),
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -157,16 +167,27 @@ export function HogbackHeader({ content }: { content: SiteContent }) {
       {open ? (
         <nav className="border-t border-khaki/20 px-6 py-4 lg:hidden" aria-label="Mobile">
           <div className="flex flex-col gap-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-sage hover:text-bone"
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) =>
+              link.href.startsWith("/") ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-sage hover:text-bone"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-sage hover:text-bone"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ),
+            )}
           </div>
         </nav>
       ) : null}
@@ -214,12 +235,12 @@ export function HogbackHero({
             <a href={developerMailto} className={primaryButton}>
               {content.hero.primaryCta}
             </a>
-            <a
+            <Link
               href="/consulting"
               className="inline-flex items-center gap-2 rounded-md border border-khaki/45 px-5 py-2.5 text-sm font-semibold text-bone transition hover:border-khaki hover:bg-khaki/10"
             >
               Consulting services
-            </a>
+            </Link>
           </div>
         </div>
         <ConsultingPractice />
