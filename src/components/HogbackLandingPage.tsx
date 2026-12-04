@@ -15,6 +15,7 @@ import { developerMailto } from "@/lib/content";
 import { fieldPageStyle } from "@/lib/field-theme";
 import { FontThemeLoader } from "@/components/FontThemeLoader";
 import { CapabilityTiles } from "@/components/CapabilityTiles";
+import { ConsultingPractice } from "@/components/ConsultingPractice";
 import { HogbackLogo } from "@/components/HogbackLogo";
 import { TacticalFrame } from "@/components/TacticalFrame";
 import {
@@ -103,7 +104,9 @@ function PageBlockView({
 }
 
 const navLinks = [
-  { href: "#about", label: "About" },
+  { href: "/consulting", label: "Consulting" },
+  { href: "/#software", label: "Software" },
+  { href: "/#about", label: "About" },
   { href: developerMailto, label: "Contact" },
 ];
 
@@ -113,11 +116,11 @@ export function HogbackHeader({ content }: { content: SiteContent }) {
   return (
     <header className="sticky top-0 z-30 border-b border-khaki/25 bg-dusk/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href="#top" aria-label="Hogback Ridge Technologies home" className="shrink-0">
+        <a href="/" aria-label="Hogback Ridge Technologies home" className="shrink-0">
           <HogbackLogo compact />
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -135,7 +138,7 @@ export function HogbackHeader({ content }: { content: SiteContent }) {
           </a>
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-khaki/40 text-bone md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-khaki/40 text-bone lg:hidden"
             aria-expanded={open}
             aria-label="Toggle menu"
             onClick={() => setOpen((value) => !value)}
@@ -152,7 +155,7 @@ export function HogbackHeader({ content }: { content: SiteContent }) {
       </div>
 
       {open ? (
-        <nav className="border-t border-khaki/20 px-6 py-4 md:hidden" aria-label="Mobile">
+        <nav className="border-t border-khaki/20 px-6 py-4 lg:hidden" aria-label="Mobile">
           <div className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <a
@@ -211,9 +214,29 @@ export function HogbackHero({
             <a href={developerMailto} className={primaryButton}>
               {content.hero.primaryCta}
             </a>
+            <a
+              href="/consulting"
+              className="inline-flex items-center gap-2 rounded-md border border-khaki/45 px-5 py-2.5 text-sm font-semibold text-bone transition hover:border-khaki hover:bg-khaki/10"
+            >
+              Consulting services
+            </a>
           </div>
         </div>
-        <CapabilityTiles tiles={content.hero.capabilities || []} />
+        <ConsultingPractice />
+        <section id="software" className="scroll-mt-24 space-y-4 border-t border-khaki/20 pt-6">
+          <div className="max-w-2xl space-y-2">
+            <p className="kicker">Software</p>
+            <h2 className="font-display text-3xl font-semibold uppercase tracking-wide text-bone">
+              Tools for the same work
+            </h2>
+            <p className="text-bone/75">
+              Custom development for the workflow an agency actually runs, and products
+              ready to put in service. Maps, documents, satellite context, and responder
+              tools for the organizations we also advise.
+            </p>
+          </div>
+          <CapabilityTiles tiles={content.hero.capabilities || []} />
+        </section>
         <OffTheShelf content={content} />
       </div>
     </section>
