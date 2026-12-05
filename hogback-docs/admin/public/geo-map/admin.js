@@ -149,7 +149,7 @@ const LAYER_DEFS = [
     defaultOn: true,
     source: "edition",
     manifestIds: ["states-us"],
-    fallback: "editions/2026.09.22/regions/us/states.geojson",
+    fallback: "editions/2026.11.28/regions/us/states.geojson",
     kind: "line",
     minzoom: 2,
     paint: {
@@ -167,7 +167,7 @@ const LAYER_DEFS = [
     defaultOn: false,
     source: "edition",
     manifestIds: ["counties-or", "counties-us"],
-    fallback: "editions/2026.10.01/regions/us/counties/or.geojson",
+    fallback: "editions/2026.11.28/regions/us/counties/or.geojson",
     kind: "line",
     minzoom: 5,
     paint: {
@@ -185,7 +185,7 @@ const LAYER_DEFS = [
     defaultOn: true,
     source: "edition",
     manifestIds: ["hunt-units-or"],
-    fallback: "editions/2026.09.22/regions/or/hunt-units.geojson",
+    fallback: "editions/2026.11.28/regions/or/hunt-units.geojson",
     kind: "fill-line",
     minzoom: 5,
     fillPaint: {
@@ -1003,6 +1003,33 @@ function renderLayerStacks(map) {
   }
 }
 
+function preferPreviewPack(packages) {
+  return (
+    packages.find((p) => p.status === "ready" && p.pmtilesUrl) ||
+    packages.find((p) => p.pmtilesUrl) ||
+    packages.find((p) => p.status === "ready") ||
+    packages[0] ||
+    null
+  );
+}
+
+function useFieldPack(map, pkg) {
+  if (!pkg?.pmtilesUrl) return;
+  state.fieldPmtilesUrl = pkg.pmtilesUrl;
+  state.basemap = "field";
+  renderBasemapSeg(map);
+  applyBasemap(map);
+  if (pkg.envelope) {
+    map.fitBounds(
+      [
+        [pkg.envelope.west, pkg.envelope.south],
+        [pkg.envelope.east, pkg.envelope.north],
+      ],
+      { padding: 48, duration: 800 }
+    );
+  }
+}
+
 function renderPacks(map, catalog) {
   const root = document.getElementById("pack-list");
   const packages = catalog.packages || [];
@@ -1010,10 +1037,11 @@ function renderPacks(map, catalog) {
     root.innerHTML =
       '<p class="hint">Catalog is empty. After a Field bake, <code>publish_mapbase.py</code> fills this list.</p>';
     state.fieldPmtilesUrl = null;
-    return;
+    return null;
   }
 
   root.innerHTML = "";
+  let autoPkg = null;
   for (const pkg of packages) {
     const el = document.createElement("div");
     el.className = "pack";
@@ -1025,36 +1053,37 @@ function renderPacks(map, catalog) {
       pkg.kind,
       `z${pkg.minZoom}–${pkg.maxZoom}`,
       pkg.washBaked ? "wash baked" : null,
+      pkg.pmtilesUrl ? "pmtiles" : pkg.format || null,
       pkg.status,
     ]
       .filter(Boolean)
       .join(" · ");
     el.append(title, meta);
 
+    if (pkg.subtitle) {
+      const sub = document.createElement("div");
+      sub.className = "meta";
+      sub.textContent = pkg.subtitle;
+      el.appendChild(sub);
+    }
+
     if (pkg.pmtilesUrl) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "Use as Field basemap";
-      btn.addEventListener("click", () => {
-        state.fieldPmtilesUrl = pkg.pmtilesUrl;
-        state.basemap = "field";
-        renderBasemapSeg(map);
-        applyBasemap(map);
-        if (pkg.envelope) {
-          map.fitBounds(
-            [
-              [pkg.envelope.west, pkg.envelope.south],
-              [pkg.envelope.east, pkg.envelope.north],
-            ],
-            { padding: 48, duration: 800 }
-          );
-        }
-      });
+      btn.addEventListener("click", () => useFieldPack(map, pkg));
       el.appendChild(btn);
+      if (!autoPkg) autoPkg = pkg;
       if (!state.fieldPmtilesUrl) state.fieldPmtilesUrl = pkg.pmtilesUrl;
+    } else if (pkg.status === "ready" && pkg.url) {
+      const note = document.createElement("div");
+      note.className = "meta";
+      note.textContent = "Ready as MBTiles — convert to PMTiles for admin preview.";
+      el.appendChild(note);
     }
     root.appendChild(el);
   }
+  return autoPkg || preferPreviewPack(packages);
 }
 
 function updateReadout(map) {
@@ -1178,15 +1207,22 @@ async function boot() {
 
     resolveLayerUrls(manifest);
     renderLayerStacks(map);
-    renderPacks(map, catalog);
+    const previewPack = renderPacks(map, catalog);
+    if (previewPack?.pmtilesUrl) {
+      state.fieldPmtilesUrl = previewPack.pmtilesUrl;
+      state.basemap = "field";
+      renderBasemapSeg(map);
+      applyBasemap(map);
+    } else {
+      renderBasemapSeg(map);
+    }
     syncOverlays(map);
 
-    const firstPack = (catalog.packages || [])[0];
-    if (firstPack?.envelope) {
+    if (previewPack?.envelope) {
       map.fitBounds(
         [
-          [firstPack.envelope.west, firstPack.envelope.south],
-          [firstPack.envelope.east, firstPack.envelope.north],
+          [previewPack.envelope.west, previewPack.envelope.south],
+          [previewPack.envelope.east, previewPack.envelope.north],
         ],
         { padding: 48, duration: 0 }
       );
